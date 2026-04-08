@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🧊 FROID INDUSTRIEL – EPT DIC1 | Plateforme de Maintenance</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:        #040d1a;
+    --bg2:       #071525;
+    --bg3:       #0a1e35;
+    --border:    #0e3a5c;
+    --cyan:      #00d4ff;
+    --cyan-dim:  #004d6e;
+    --blue:      #0077ff;
+    --ice:       #a8ecff;
+    --cold:      #60cfff;
+    --neg:       #ff4d6d;
+    --neg-dim:   #6e001a;
+    --pos:       #00ffaa;
+    --pos-dim:   #006644;
+    --warn:      #ffd700;
+    --warn-dim:  #4a3a00;
+    --text:      #c8e8ff;
+    --text-dim:  #4a7a9b;
+    --glow:      0 0 20px rgba(0,212,255,0.4);
+    --glow-red:  0 0 20px rgba(255,77,109,0.5);
+    --glow-grn:  0 0 20px rgba(0,255,170,0.5);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content:'';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scanning line */
+  body::after {
+    content:'';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    animation: scan 4s linear infinite;
+    opacity: 0.5;
+    z-index: 100;
+    pointer-events: none;
+  }
+  @keyframes scan { from{top:0} to{top:100vh} }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 28px;
+    background: linear-gradient(180deg, rgba(0,30,60,0.95), rgba(4,13,26,0.8));
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .logo-zone {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-icon {
+    width: 48px; height: 48px;
+    background: radial-gradient(circle, var(--cyan-dim), var(--bg));
+    border: 2px solid var(--cyan);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: var(--glow);
+    animation: pulse-logo 3s ease-in-out infinite;
+  }
+  @keyframes pulse-logo {
+    0%,100%{ box-shadow: 0 0 10px rgba(0,212,255,0.4); }
+    50%{ box-shadow: 0 0 30px rgba(0,212,255,0.8); }
+  }
+  .logo-text h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 17px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px var(--cyan);
+  }
+  .logo-text p {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .header-info {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .hbadge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hbadge span {
+    color: var(--cyan);
+    font-size: 14px;
+  }
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,255,170,0.08);
+    border: 1px solid var(--pos);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-family: 'Orbitron';
+    font-size: 11px;
+    color: var(--pos);
+    text-shadow: 0 0 8px var(--pos);
+    box-shadow: var(--glow-grn);
+  }
+  .dot-live {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--pos);
+    animation: blink 1s ease-in-out infinite;
+    box-shadow: 0 0 6px var(--pos);
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  /* ─── ALERT BANNER ─── */
+  #alert-banner {
+    position: relative;
+    z-index: 9;
+    background: linear-gradient(90deg, rgba(255,215,0,0.1), rgba(255,215,0,0.05));
+    border-bottom: 1px solid var(--warn);
+    padding: 7px 28px;
+    font-family: 'Share Tech Mono';
+    font-size: 12px;
+    color: var(--warn);
+    overflow: hidden;
+    white-space: nowrap;
+    display: none;
+  }
+  #alert-banner.active { display: block; }
+  .marquee-text { display: inline-block; animation: marquee 20s linear infinite; }
+  @keyframes marquee { from{transform:translateX(100vw)} to{transform:translateX(-100%)} }
+
+  /* ─── MAIN GRID ─── */
+  .main-wrapper {
+    position: relative;
+    z-index: 1;
+    padding: 20px 24px;
+    display: grid;
+    gap: 16px;
+  }
+
+  /* TOP ROW: 3 KPI cards */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .kpi-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .kpi-card::before {
+    content:'';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .kpi-card:hover { border-color: var(--cyan); }
+  .kpi-card:hover::before { opacity: 1; }
+  .kpi-icon {
+    font-size: 28px;
+    width: 50px; height: 50px;
+    display: flex; align-items:center; justify-content:center;
+    background: var(--bg3);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .kpi-data .label {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .kpi-data .value {
+    font-family: 'Orbitron';
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cyan);
+    text-shadow: 0 0 12px var(--cyan);
+    transition: color 0.5s;
+  }
+  .kpi-data .unit { font-size: 12px; color: var(--text-dim); }
+
+  /* ─── CHAMBERS SECTION ─── */
+  .chambers-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .chamber-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+  .chamber-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .chamber-card.pos .chamber-header {
+    background: linear-gradient(90deg, rgba(0,255,170,0.08), transparent);
+  }
+  .chamber-card.neg .chamber-header {
+    background: linear-gradient(90deg, rgba(0,119,255,0.08), transparent);
+  }
+  .ch-title { font-family:'Orbitron'; font-size:13px; letter-spacing:1px; }
+  .chamber-card.pos .ch-title { color: var(--pos); text-shadow: 0 0 8px var(--pos); }
+  .chamber-card.neg .ch-title { color: var(--cold); text-shadow: 0 0 8px var(--cold); }
+  .ch-temp {
+    font-family: 'Orbitron';
+    font-size: 28px;
+    font-weight: 900;
+    text-shadow: 0 0 15px;
+  }
+  .chamber-card.pos .ch-temp { color: var(--pos); text-shadow: 0 0 15px var(--pos); }
+  .chamber-card.neg .ch-temp { color: var(--cold); text-shadow: 0 0 15px var(--cold); }
+
+  .chamber-body { padding: 16px 20px; }
+
+  .ch-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .ch-metric {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .ch-metric .m-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+  .ch-metric .m-val {
+    font-family: 'Share Tech Mono';
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  /* Temp gauge bar */
+  .temp-bar-container {
+    margin-top: 10px;
+  }
+  .temp-bar-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .temp-bar-track {
+    height: 8px;
+    background: var(--bg3);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .temp-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+  .chamber-card.pos .temp-bar-fill {
+    background: linear-gradient(90deg, var(--cyan-dim), var(--pos));
+    box-shadow: 0 0 8px var(--pos);
+  }
+  .chamber-card.neg .temp-bar-fill {
+    background: linear-gradient(90deg, var(--blue), var(--cold));
+    box-shadow: 0 0 8px var(--cold);
+  }
+
+  /* ─── COMPRESSOR SECTION ─── */
+  .compressors-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+
+  .comp-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .comp-card::after {
+    content:'';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .comp-card.bp::after { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+  .comp-card.hp::after { background: linear-gradient(90deg, var(--cyan), var(--pos)); }
+  .comp-card.cond::after { background: linear-gradient(90deg, var(--neg), var(--warn)); }
+
+  .comp-label {
+    font-family: 'Orbitron';
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .comp-name {
+    font-family: 'Orbitron';
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .comp-card.bp .comp-name { color: var(--cold); }
+  .comp-card.hp .comp-name { color: var(--cyan); }
+  .comp-card.cond .comp-name { color: var(--warn); }
+
+  /* Circular gauge */
+  .gauge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .gauge-svg { flex-shrink: 0; }
+  .gauge-info { flex: 1; }
+  .gauge-val {
+    font-family: 'Orbitron';
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .gauge-unit { font-size: 11px; color: var(--text-dim); }
+  .gauge-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+  .comp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+  .stat-item .sl { color: var(--text-dim); text-transform: uppercase; font-size: 9px; letter-spacing: 1px; }
+  .stat-item .sv { font-family: 'Share Tech Mono'; font-size: 13px; color: var(--text); }
+
+  /* ─── PRESSURE DIAGRAM ─── */
+  .pressure-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 14px;
+  }
+
+  .section-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Orbitron';
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-body { padding: 18px; }
+
+  /* Cycle diagram */
+  .cycle-diagram { position: relative; }
+  canvas#cycleCanvas {
+    width: 100%;
+    border-radius: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+  }
+
+  /* Pressure gauges */
+  .pressure-gauges {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pressure-row-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .p-label { font-size: 11px; color: var(--text-dim); width: 32px; text-align: right; font-family:'Share Tech Mono'; }
+  .p-track {
+    flex: 1;
+    height: 18px;
+    background: var(--bg3);
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .p-fill {
+    height: 100%;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    font-family: 'Share Tech Mono';
+    font-size: 10px;
+    transition: width 1s ease;
+  }
+  .p-fill.bp { background: linear-gradient(90deg, var(--blue), rgba(0,119,255,0.6)); color: white; }
+  .p-fill.mp { background: linear-gradient(90deg, var(--cyan-dim), var(--cyan)); color: white; }
+  .p-fill.hp2 { background: linear-gradient(90deg, var(--pos-dim), var(--pos)); color: var(--bg); }
+  .p-val { font-family:'Share Tech Mono'; font-size: 12px; width: 44px; color: var(--text); }
+
+  /* ─── CHART ROW ─── */
+  .chart-row {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 14px;
+  }
+  canvas#tempChart {
+    width: 100%;
+    border-radius: 8px;
+  }
+
+  /* Maintenance tasks */
+  .task-list { display: flex; flex-direction: column; gap: 8px; }
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .task-item:hover { border-color: var(--cyan); }
+  .task-icon { font-size: 16px; }
+  .task-info { flex: 1; }
+  .task-name { font-weight: 600; margin-bottom: 1px; }
+  .task-due { font-size: 10px; color: var(--text-dim); font-family:'Share Tech Mono'; }
+  .task-status {
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-family: 'Orbitron';
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .task-status.ok { background: rgba(0,255,170,0.12); color: var(--pos); border: 1px solid var(--pos); }
+  .task-status.warn { background: rgba(255,215,0,0.12); color: var(--warn); border: 1px solid var(--warn); }
+  .task-status.due { background: rgba(255,77,109,0.12); color: var(--neg); border: 1px solid var(--neg); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 16px;
+    color: var(--text-dim);
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+    letter-spacing: 1px;
+    font-family: 'Share Tech Mono';
+  }
+  footer span { color: var(--cyan); }
+
+  /* Clock */
+  #clock {
+    font-family: 'Orbitron';
+    font-size: 13px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+  }
+
+  /* Fluid badge */
+  .fluid-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,119,255,0.12);
+    border: 1px solid var(--blue);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-family: 'Orbitron';
+    font-size: 10px;
+    color: var(--cold);
+    letter-spacing: 1px;
+  }
+
+  /* Alarm panel */
+  .alarm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-family: 'Orbitron';
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .alarm-pill:hover { opacity: 0.8; }
+  .alarm-pill.green { background: rgba(0,255,170,0.1); border:1px solid var(--pos); color: var(--pos); }
+  .alarm-pill.yellow { background: rgba(255,215,0,0.1); border:1px solid var(--warn); color: var(--warn); }
+  .alarm-pill.red { background: rgba(255,77,109,0.1); border:1px solid var(--neg); color: var(--neg); animation: alert-pulse 1.5s ease-in-out infinite; }
+  @keyframes alert-pulse { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 12px var(--neg)} }
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:900px) {
+    .chambers-row, .compressors-row, .pressure-row, .chart-row {
+      grid-template-columns: 1fr;
+    }
+    .kpi-row { grid-template-columns: repeat(2,1fr); }
+    header { padding: 10px 16px; }
+    .main-wrapper { padding: 12px; }
+    .logo-text h1 { font-size: 14px; }
+  }
+  @media(max-width:500px) {
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .ch-metrics { grid-template-columns: 1fr 1fr; }
+    .comp-stats { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-zone">
+    <div class="logo-icon">🧊</div>
+    <div class="logo-text">
+      <h1>FROID INDUSTRIEL – EPT</h1>
+      <p>DIC1 GEM · Conservation Fruits & Légumes · Surgélation Poissons</p>
+    </div>
+  </div>
+  <div class="header-info">
+    <div class="hbadge">HEURE<span id="clock">--:--:--</span></div>
+    <div class="fluid-badge">💧 R454B · PRG 466</div>
+    <div class="status-indicator">
+      <div class="dot-live"></div>
+      SYSTÈME ACTIF
+    </div>
+  </div>
+</header>
+
+<!-- ALERT BANNER -->
+<div id="alert-banner">
+  <span class="marquee-text">⚠️ ALERTE : Température chambre négative légèrement au-dessus du seuil · Vérification compresseur BP recommandée · Prochain dégivrage dans 47 min</span>
+</div>
+
+<div class="main-wrapper">
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon">❄️</div>
+      <div class="kpi-data">
+        <div class="label">Puissance Frigorifique</div>
+        <div class="value" id="kpi-cold">339.5</div>
+        <div class="unit">kW total</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">⚡</div>
+      <div class="kpi-data">
+        <div class="label">Consommation Élec.</div>
+        <div class="value" id="kpi-elec">196.1</div>
+        <div class="unit">kW (BP+HP)</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-data">
+        <div class="label">COP Réel</div>
+        <div class="value" id="kpi-cop" style="color:var(--pos);text-shadow:0 0 12px var(--pos)">2.17</div>
+        <div class="unit">coefficient performance</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🌡️</div>
+      <div class="kpi-data">
+        <div class="label">Condenseur</div>
+        <div class="value" id="kpi-cond" style="color:var(--warn);text-shadow:0 0 12px var(--warn)">496.3</div>
+        <div class="unit">kW rejetés</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">💧</div>
+      <div class="kpi-data">
+        <div class="label">Débit Eau Refroid.</div>
+        <div class="value" id="kpi-water" style="color:var(--cold);text-shadow:0 0 12px var(--cold)">85.5</div>
+        <div class="unit">m³/h</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">⏱️</div>
+      <div class="kpi-data">
+        <div class="label">Temps Marche / jour</div>
+        <div class="value" style="color:var(--text)">19 <span style="font-size:13px;color:var(--text-dim)">h</span></div>
+        <div class="unit">4 dégivrages/jour</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAMBERS -->
+  <div class="chambers-row">
+
+    <!-- CHAMBRE POSITIVE -->
+    <div class="chamber-card pos">
+      <div class="chamber-header">
+        <div>
+          <div class="ch-title">🟢 CHAMBRE POSITIVE</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:2px">Fruits & Légumes · 18×15×5.4 m · 1 458 m³</div>
+        </div>
+        <div class="ch-temp" id="ch-pos-temp">+0.2°C</div>
+      </div>
+      <div class="chamber-body">
+        <div class="ch-metrics">
+          <div class="ch-metric">
+            <div class="m-label">Puissance Frigo</div>
+            <div class="m-val" style="color:var(--pos)">88.4 kW</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">Humidité</div>
+            <div class="m-val" id="ch-pos-hum">87%</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">Masse Stockée</div>
+            <div class="m-val">700 000 kg</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">Entrée Produits</div>
+            <div class="m-val">40 t/j</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">Débit Air</div>
+            <div class="m-val">60 846 m³/h</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">État Dégivrage</div>
+            <div class="m-val" id="defrost-pos" style="color:var(--pos)">ACTIF</div>
+          </div>
+        </div>
+        <div class="temp-bar-container">
+          <div class="temp-bar-label">Régulation Température · Consigne 0°C</div>
+          <div class="temp-bar-track">
+            <div class="temp-bar-fill" id="bar-pos" style="width:68%"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <span class="alarm-pill green" id="alarm-pos-temp">✓ Temp OK</span>
+          <span class="alarm-pill green">✓ Humidité OK</span>
+          <span class="alarm-pill green" id="alarm-pos-def">✓ Dégivrage planifié</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAMBRE NÉGATIVE -->
+    <div class="chamber-card neg">
+      <div class="chamber-header">
+        <div>
+          <div class="ch-title">🔵 CHAMBRE NÉGATIVE</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:2px">Poissons Surgelés · 30×15×5.4 m · 2 430 m³</div>
+        </div>
+        <div class="ch-temp" id="ch-neg-temp">-29.8°C</div>
+      </div>
+      <div class="chamber-body">
+        <div class="ch-metrics">
+          <div class="ch-metric">
+            <div class="m-label">Puissance Frigo</div>
+            <div class="m-val" style="color:var(--cold)">251.1 kW</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">Humidité</div>
+            <div class="m-val" id="ch-neg-hum">91%</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">Entrée Poissons</div>
+            <div class="m-val">50 000 kg/j</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">T° Arrivée</div>
+            <div class="m-val">+5°C</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">Débit Air</div>
+            <div class="m-val">172 829 m³/h</div>
+          </div>
+          <div class="ch-metric">
+            <div class="m-label">Phase Congél.</div>
+            <div class="m-val" id="congel-phase" style="color:var(--cold)">STOCKAGE</div>
+          </div>
+        </div>
+        <div class="temp-bar-container">
+          <div class="temp-bar-label">Régulation Température · Consigne −30°C</div>
+          <div class="temp-bar-track">
+            <div class="temp-bar-fill" id="bar-neg" style="width:93%"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <span class="alarm-pill yellow" id="alarm-neg-temp">⚠ Légère dérive</span>
+          <span class="alarm-pill green">✓ Dégivrage planifié</span>
+          <span class="alarm-pill green">✓ Pression OK</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COMPRESSORS -->
+  <div class="compressors-row">
+
+    <!-- BP BOOSTER -->
+    <div class="comp-card bp">
+      <div class="comp-label">Étage Basse Pression</div>
+      <div class="comp-name">COMPRESSEUR BOOSTER BP</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" width="70" height="70" viewBox="0 0 70 70">
+          <circle cx="35" cy="35" r="28" fill="none" stroke="#0a1e35" stroke-width="6"/>
+          <circle cx="35" cy="35" r="28" fill="none" stroke="url(#gbp)" stroke-width="6"
+            stroke-dasharray="175.9" stroke-dashoffset="44" stroke-linecap="round"
+            transform="rotate(-90 35 35)" id="gauge-bp-circle"/>
+          <defs>
+            <linearGradient id="gbp" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0077ff"/>
+              <stop offset="100%" stop-color="#00d4ff"/>
+            </linearGradient>
+          </defs>
+          <text x="35" y="38" text-anchor="middle" fill="#60cfff" font-family="Orbitron" font-size="10" font-weight="700">85%</text>
+        </svg>
+        <div class="gauge-info">
+          <div class="gauge-val" style="color:var(--cold)" id="bp-power">85.9</div>
+          <div class="gauge-unit">kW électrique</div>
+          <div class="gauge-sub">η<sub>v</sub> = 85% · Pth = 52.6 kW</div>
+        </div>
+      </div>
+      <div class="comp-stats">
+        <div class="stat-item"><div class="sl">Débit massique</div><div class="sv">1.168 kg/s</div></div>
+        <div class="stat-item"><div class="sl">Vol. balayé</div><div class="sv">707.5 m³/h</div></div>
+        <div class="stat-item"><div class="sl">P aspiration</div><div class="sv" id="p-bp">2 bar</div></div>
+        <div class="stat-item"><div class="sl">P refoulement</div><div class="sv">6 bar</div></div>
+        <div class="stat-item"><div class="sl">T° aspiration</div><div class="sv">−28°C</div></div>
+        <div class="stat-item"><div class="sl">Taux compress.</div><div class="sv" style="color:var(--pos)">3.0 ✓</div></div>
+      </div>
+    </div>
+
+    <!-- HP PRINCIPAL -->
+    <div class="comp-card hp">
+      <div class="comp-label">Étage Haute Pression</div>
+      <div class="comp-name">COMPRESSEUR PRINCIPAL HP</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" width="70" height="70" viewBox="0 0 70 70">
+          <circle cx="35" cy="35" r="28" fill="none" stroke="#0a1e35" stroke-width="6"/>
+          <circle cx="35" cy="35" r="28" fill="none" stroke="url(#ghp)" stroke-width="6"
+            stroke-dasharray="175.9" stroke-dashoffset="28" stroke-linecap="round"
+            transform="rotate(-90 35 35)" id="gauge-hp-circle"/>
+          <defs>
+            <linearGradient id="ghp" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#00ffaa"/>
+            </linearGradient>
+          </defs>
+          <text x="35" y="38" text-anchor="middle" fill="#00d4ff" font-family="Orbitron" font-size="10" font-weight="700">84%</text>
+        </svg>
+        <div class="gauge-info">
+          <div class="gauge-val" style="color:var(--cyan)" id="hp-power">110.2</div>
+          <div class="gauge-unit">kW électrique</div>
+          <div class="gauge-sub">η<sub>v</sub> = 84.2% · Pth = 66.8 kW</div>
+        </div>
+      </div>
+      <div class="comp-stats">
+        <div class="stat-item"><div class="sl">Débit massique</div><div class="sv">1.553 kg/s</div></div>
+        <div class="stat-item"><div class="sl">Vol. balayé</div><div class="sv">351.9 m³/h</div></div>
+        <div class="stat-item"><div class="sl">P aspiration</div><div class="sv">6 bar</div></div>
+        <div class="stat-item"><div class="sl">P refoulement</div><div class="sv" id="p-hp">19 bar</div></div>
+        <div class="stat-item"><div class="sl">T° aspiration</div><div class="sv">+2°C (mix)</div></div>
+        <div class="stat-item"><div class="sl">Taux compress.</div><div class="sv" style="color:var(--pos)">3.16 ✓</div></div>
+      </div>
+    </div>
+
+    <!-- CONDENSEUR -->
+    <div class="comp-card cond">
+      <div class="comp-label">Rejet Thermique</div>
+      <div class="comp-name">CONDENSEUR + TOUR</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" width="70" height="70" viewBox="0 0 70 70">
+          <circle cx="35" cy="35" r="28" fill="none" stroke="#0a1e35" stroke-width="6"/>
+          <circle cx="35" cy="35" r="28" fill="none" stroke="url(#gcond)" stroke-width="6"
+            stroke-dasharray="175.9" stroke-dashoffset="65" stroke-linecap="round"
+            transform="rotate(-90 35 35)"/>
+          <defs>
+            <linearGradient id="gcond" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff4d6d"/>
+              <stop offset="100%" stop-color="#ffd700"/>
+            </linearGradient>
+          </defs>
+          <text x="35" y="38" text-anchor="middle" fill="#ffd700" font-family="Orbitron" font-size="10" font-weight="700">63%</text>
+        </svg>
+        <div class="gauge-info">
+          <div class="gauge-val" style="color:var(--warn)" id="cond-power">496.3</div>
+          <div class="gauge-unit">kW rejetés</div>
+          <div class="gauge-sub">T<sub>cond</sub> = +30°C</div>
+        </div>
+      </div>
+      <div class="comp-stats">
+        <div class="stat-item"><div class="sl">Débit eau</div><div class="sv">85.5 m³/h</div></div>
+        <div class="stat-item"><div class="sl">ΔT eau</div><div class="sv">5°C</div></div>
+        <div class="stat-item"><div class="sl">T° entrée eau</div><div class="sv">15°C</div></div>
+        <div class="stat-item"><div class="sl">T° sortie eau</div><div class="sv">20°C</div></div>
+        <div class="stat-item"><div class="sl">Sous-refroid.</div><div class="sv">5°C</div></div>
+        <div class="stat-item"><div class="sl">T° liquide</div><div class="sv">+25°C</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PRESSION + CYCLE -->
+  <div class="pressure-row">
+
+    <!-- CYCLE DIAGRAM -->
+    <div class="section-card">
+      <div class="section-header">
+        CYCLE THERMODYNAMIQUE – DIAGRAMME LOG P-H (R454B)
+        <span style="font-size:10px;color:var(--text-dim)">Bi-étagé Booster</span>
+      </div>
+      <div class="section-body">
+        <canvas id="cycleCanvas" height="240"></canvas>
+      </div>
+    </div>
+
+    <!-- PRESSIONS -->
+    <div class="section-card">
+      <div class="section-header">PRESSIONS DU CYCLE</div>
+      <div class="section-body">
+        <div class="pressure-gauges">
+          <div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">
+            Pression · Plage 0–25 bar
+          </div>
+
+          <div>
+            <div style="font-size:10px;color:var(--blue);margin-bottom:4px;font-family:Share Tech Mono">BASSE PRESSION (BP)</div>
+            <div class="pressure-row-item">
+              <div class="p-label">BP</div>
+              <div class="p-track"><div class="p-fill bp" id="fill-bp" style="width:8%">2 b</div></div>
+              <div class="p-val" id="val-bp">2 bar</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:10px;color:var(--cyan);margin-bottom:4px;font-family:Share Tech Mono">PRESSION INTERMÉDIAIRE (PM)</div>
+            <div class="pressure-row-item">
+              <div class="p-label">PM</div>
+              <div class="p-track"><div class="p-fill mp" id="fill-mp" style="width:24%">6 b</div></div>
+              <div class="p-val" id="val-mp">6 bar</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:10px;color:var(--pos);margin-bottom:4px;font-family:Share Tech Mono">HAUTE PRESSION (HP)</div>
+            <div class="pressure-row-item">
+              <div class="p-label">HP</div>
+              <div class="p-track"><div class="p-fill hp2" id="fill-hp" style="width:76%">19 b</div></div>
+              <div class="p-val" id="val-hp">19 bar</div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px">
+            <div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Enthalpies clés</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div style="font-size:11px"><span style="color:var(--text-dim)">h1 (asp. BP)</span><br><span style="font-family:Share Tech Mono">455 kJ/kg</span></div>
+              <div style="font-size:11px"><span style="color:var(--text-dim)">h2 (ref. BP)</span><br><span style="font-family:Share Tech Mono">500 kJ/kg</span></div>
+              <div style="font-size:11px"><span style="color:var(--text-dim)">h4 (asp. HP)</span><br><span style="font-family:Share Tech Mono">477 kJ/kg</span></div>
+              <div style="font-size:11px"><span style="color:var(--text-dim)">h5 (ref. HP)</span><br><span style="font-family:Share Tech Mono">520 kJ/kg</span></div>
+              <div style="font-size:11px"><span style="color:var(--text-dim)">h6 (condenseur)</span><br><span style="font-family:Share Tech Mono">240 kJ/kg</span></div>
+              <div style="font-size:11px"><span style="color:var(--text-dim)">Lv congél.</span><br><span style="font-family:Share Tech Mono">251.25 kJ/kg</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHART + MAINTENANCE -->
+  <div class="chart-row">
+
+    <div class="section-card">
+      <div class="section-header">
+        HISTORIQUE TEMPÉRATURES (24H SIMULÉ)
+        <div style="display:flex;gap:8px">
+          <span style="font-size:10px;color:var(--pos)">■ Ch. Positive (0°C)</span>
+          <span style="font-size:10px;color:var(--cold)">■ Ch. Négative (−30°C)</span>
+        </div>
+      </div>
+      <div class="section-body" style="padding:12px">
+        <canvas id="tempChart" height="160"></canvas>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">MAINTENANCE PRÉVENTIVE</div>
+      <div class="section-body" style="padding:12px">
+        <div class="task-list">
+          <div class="task-item">
+            <div class="task-icon">🔧</div>
+            <div class="task-info">
+              <div class="task-name">Contrôle huile compresseurs</div>
+              <div class="task-due">Dans 3 jours</div>
+            </div>
+            <span class="task-status ok">OK</span>
+          </div>
+          <div class="task-item">
+            <div class="task-icon">🧹</div>
+            <div class="task-info">
+              <div class="task-name">Nettoyage condenseur</div>
+              <div class="task-due">Dans 7 jours</div>
+            </div>
+            <span class="task-status ok">OK</span>
+          </div>
+          <div class="task-item">
+            <div class="task-icon">💧</div>
+            <div class="task-info">
+              <div class="task-name">Test détecteurs fuite R454B</div>
+              <div class="task-due">Demain</div>
+            </div>
+            <span class="task-status warn">BIENTÔT</span>
+          </div>
+          <div class="task-item">
+            <div class="task-icon">🔍</div>
+            <div class="task-info">
+              <div class="task-name">Vérification filtre déshydrateur</div>
+              <div class="task-due">Aujourd'hui</div>
+            </div>
+            <span class="task-status due">URGENT</span>
+          </div>
+          <div class="task-item">
+            <div class="task-icon">🌡️</div>
+            <div class="task-info">
+              <div class="task-name">Calibration sondes temp.</div>
+              <div class="task-due">Dans 14 jours</div>
+            </div>
+            <span class="task-status ok">OK</span>
+          </div>
+          <div class="task-item">
+            <div class="task-icon">⚡</div>
+            <div class="task-info">
+              <div class="task-name">Contrôle ATEX zone 2 (EN378)</div>
+              <div class="task-due">Dans 30 jours</div>
+            </div>
+            <span class="task-status ok">OK</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- end main-wrapper -->
+
+<footer>
+  <p>Projet Froid Industriel · <span>École Polytechnique de Thiès</span> · DIC1 GEM · Fluide : <span>R454B (A2L · PRG = 466)</span> · Professeur : <span>M. BOP</span></p>
+  <p style="margin-top:4px">Mamadou NDAW · Serigne LO · Pape Baba SYLLA &nbsp;|&nbsp; Données simulées à des fins pédagogiques</p>
+</footer>
+
+<script>
+/* ─── CLOCK ─── */
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+updateClock(); setInterval(updateClock, 1000);
+
+/* ─── TEMP CHART (canvas) ─── */
+(function(){
+  const canvas = document.getElementById('tempChart');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio || 600;
+  canvas.height = 160 * (window.devicePixelRatio || 1);
+  ctx.scale(window.devicePixelRatio||1, window.devicePixelRatio||1);
+  const W = canvas.offsetWidth || 600, H = 160;
+
+  // Generate data
+  const N = 48; // 30-min intervals
+  const posData=[], negData=[];
+  for(let i=0;i<N;i++){
+    posData.push(0 + (Math.random()-0.5)*1.2);
+    negData.push(-30 + (Math.random()-0.5)*1.5);
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const pad = {l:36,r:10,t:10,b:24};
+    const gW = W-pad.l-pad.r, gH = H-pad.t-pad.b;
+
+    // Background
+    ctx.fillStyle='#071525'; ctx.fillRect(0,0,W,H);
+
+    // Grid lines
+    ctx.strokeStyle='rgba(14,58,92,0.7)'; ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const y = pad.t + (gH/4)*i;
+      ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+gW,y); ctx.stroke();
+    }
+
+    // Y axis labels
+    ctx.fillStyle='rgba(74,122,155,0.9)'; ctx.font='10px Share Tech Mono'; ctx.textAlign='right';
+    const labels=['+2','0','-14','-28','-30'];
+    const labelVals=[2,0,-14,-28,-30];
+    labelVals.forEach((v,i)=>{
+      const y = pad.t + gH * i/4;
+      ctx.fillText(v+'°', pad.l-4, y+4);
+    });
+
+    // Map temp to Y
+    function tempY(t){ return pad.t + gH * ((2-t)/(2-(-30))); }
+    function xPos(i){ return pad.l + (i/(N-1))*gW; }
+
+    // Pos line
+    ctx.save();
+    ctx.beginPath();
+    posData.forEach((v,i)=>{ i===0?ctx.moveTo(xPos(i),tempY(v)):ctx.lineTo(xPos(i),tempY(v)); });
+    ctx.strokeStyle='#00ffaa'; ctx.lineWidth=2; ctx.shadowColor='#00ffaa'; ctx.shadowBlur=8;
+    ctx.stroke(); ctx.restore();
+
+    // Neg line
+    ctx.save();
+    ctx.beginPath();
+    negData.forEach((v,i)=>{ i===0?ctx.moveTo(xPos(i),tempY(v)):ctx.lineTo(xPos(i),tempY(v)); });
+    ctx.strokeStyle='#60cfff'; ctx.lineWidth=2; ctx.shadowColor='#60cfff'; ctx.shadowBlur=8;
+    ctx.stroke(); ctx.restore();
+
+    // Consigne lines
+    ctx.setLineDash([4,4]);
+    ctx.strokeStyle='rgba(0,255,170,0.25)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(pad.l,tempY(0)); ctx.lineTo(pad.l+gW,tempY(0)); ctx.stroke();
+    ctx.strokeStyle='rgba(96,207,255,0.25)';
+    ctx.beginPath(); ctx.moveTo(pad.l,tempY(-30)); ctx.lineTo(pad.l+gW,tempY(-30)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // X axis
+    ctx.fillStyle='rgba(74,122,155,0.8)'; ctx.font='9px Share Tech Mono'; ctx.textAlign='center';
+    ['00h','06h','12h','18h','24h'].forEach((l,i)=>{
+      ctx.fillText(l, pad.l+(gW/4)*i, H-6);
+    });
+  }
+  draw();
+
+  // Animate live point
+  let tick=0;
+  setInterval(()=>{
+    posData.shift(); posData.push(0+(Math.random()-0.5)*1.2);
+    negData.shift(); negData.push(-30+(Math.random()-0.5)*1.5);
+    draw();
+  }, 2000);
+})();
+
+/* ─── CYCLE DIAGRAM CANVAS ─── */
+(function(){
+  const canvas = document.getElementById('cycleCanvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio||1;
+  canvas.width = (canvas.offsetWidth||500) * dpr;
+  canvas.height = 240 * dpr;
+  ctx.scale(dpr,dpr);
+  const W = canvas.offsetWidth||500, H = 240;
+
+  // Draw Mollier-like P-h diagram schematically
+  const pad={l:45,r:15,t:15,b:30};
+  const gW=W-pad.l-pad.r, gH=H-pad.t-pad.b;
+
+  // Points: [h, logP_normalized 0-1] – normalized for display
+  // h range: 230–530, P range: log(2)=0.301 to log(19)=1.278
+  const hMin=220, hMax=540, pMin=Math.log10(1.5), pMax=Math.log10(22);
+
+  function pt(h, p){
+    return {
+      x: pad.l + (h-hMin)/(hMax-hMin)*gW,
+      y: pad.t + (1-(Math.log10(p)-pMin)/(pMax-pMin))*gH
+    };
+  }
+
+  const points = {
+    1: pt(455,2),
+    2: pt(500,6),
+    '2p': pt(485,6),
+    3: pt(470,6),
+    4: pt(477,6),
+    5: pt(520,19),
+    6: pt(240,19),
+    7: pt(240,6),
+    8: pt(240,2),
+  };
+
+  function drawDiagram(){
+    ctx.clearRect(0,0,W,H);
+
+    // BG
+    ctx.fillStyle='#0a1e35'; ctx.fillRect(0,0,W,H);
+
+    // Grid
+    ctx.strokeStyle='rgba(14,58,92,0.5)'; ctx.lineWidth=1;
+    for(let i=0;i<=6;i++){
+      ctx.beginPath(); ctx.moveTo(pad.l+i*gW/6,pad.t); ctx.lineTo(pad.l+i*gW/6,pad.t+gH); ctx.stroke();
+    }
+    for(let i=0;i<=5;i++){
+      ctx.beginPath(); ctx.moveTo(pad.l,pad.t+i*gH/5); ctx.lineTo(pad.l+gW,pad.t+i*gH/5); ctx.stroke();
+    }
+
+    // Saturation dome (schematic)
+    ctx.beginPath();
+    ctx.moveTo(pt(280,2).x, pt(280,2).y);
+    ctx.quadraticCurveTo(pt(390,14).x, pt(390,14).y, pt(460,6).x, pt(460,6).y);
+    ctx.strokeStyle='rgba(0,212,255,0.18)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(pt(280,2).x, pt(280,2).y);
+    ctx.quadraticCurveTo(pt(310,14).x, pt(310,14).y, pt(400,14).x, pt(400,14).y);
+    ctx.strokeStyle='rgba(0,212,255,0.18)'; ctx.lineWidth=2; ctx.stroke();
+
+    // Isobars labels
+    ctx.fillStyle='rgba(74,122,155,0.8)'; ctx.font='9px Share Tech Mono'; ctx.textAlign='left';
+    ctx.fillText('19 bar', pad.l, pt(0,19).y-2);
+    ctx.fillText('6 bar',  pad.l, pt(0,6).y-2);
+    ctx.fillText('2 bar',  pad.l, pt(0,2).y-2);
+
+    // H axis
+    ctx.textAlign='center';
+    [240,300,360,420,480,520].forEach(h=>{
+      ctx.fillText(h, pt(h,0).x, pad.t+gH+14);
+    });
+    ctx.fillStyle='rgba(74,122,155,0.6)'; ctx.font='8px Share Tech Mono';
+    ctx.fillText('Enthalpie h (kJ/kg)', pad.l+gW/2, H-2);
+
+    // P label
+    ctx.save(); ctx.translate(12, pad.t+gH/2); ctx.rotate(-Math.PI/2);
+    ctx.fillStyle='rgba(74,122,155,0.6)'; ctx.font='8px Share Tech Mono'; ctx.textAlign='center';
+    ctx.fillText('log P (bar)', 0, 0); ctx.restore();
+
+    function line(a, b, color, dash=[]){
+      ctx.beginPath();
+      ctx.setLineDash(dash);
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle=color; ctx.lineWidth=2; ctx.shadowColor=color; ctx.shadowBlur=6;
+      ctx.stroke(); ctx.shadowBlur=0; ctx.setLineDash([]);
+    }
+
+    // Cycle lines
+    line(points[8], points[1], '#0077ff');       // evap neg
+    line(points[1], points[2], '#60cfff');       // compression BP
+    line(points[2], points['2p'], '#00d4ff',[3,3]); // desurchauffe
+    line(points['2p'], points[4], '#00d4ff',[3,3]); // mix with 3
+    line(points[7], points[3], '#00ffaa');       // evap pos
+    line(points[3], points[4], '#00d4ff',[3,3]); // mix
+    line(points[4], points[5], '#00ffaa');       // compression HP
+    line(points[5], points[6], '#ff4d6d');       // condensation
+    line(points[6], points[7], '#ffd700',[4,2]); // detente PI
+    line(points[6], points[8], '#ff6b35',[4,2]); // detente BP
+
+    // Points
+    const pts = [
+      {k:'1',c:'#60cfff',lbl:'1·Asp.BP'},
+      {k:'2',c:'#60cfff',lbl:'2·Ref.BP'},
+      {k:'2p',c:'#00d4ff',lbl:"2'·Sort.Int"},
+      {k:'3',c:'#00ffaa',lbl:'3·Asp.MT'},
+      {k:'4',c:'#00d4ff',lbl:'4·Asp.HP'},
+      {k:'5',c:'#00ffaa',lbl:'5·Ref.HP'},
+      {k:'6',c:'#ff4d6d',lbl:'6·Condenseur'},
+      {k:'7',c:'#ffd700',lbl:'7·Ent.Evap+'},
+      {k:'8',c:'#0077ff',lbl:'8·Ent.Evap-'},
+    ];
+    pts.forEach(({k,c,lbl})=>{
+      const p = points[k];
+      ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2);
+      ctx.fillStyle=c; ctx.shadowColor=c; ctx.shadowBlur=8; ctx.fill(); ctx.shadowBlur=0;
+      ctx.fillStyle=c; ctx.font='8px Share Tech Mono'; ctx.textAlign='left';
+      ctx.fillText(lbl, p.x+6, p.y+3);
+    });
+  }
+
+  drawDiagram();
+})();
+
+/* ─── LIVE SIMULATION ─── */
+let tick=0;
+function simulateLive(){
+  tick++;
+
+  // Temps positif fluctue autour de 0
+  const posT = (Math.sin(tick*0.1)*0.4 + Math.random()*0.3 - 0.15).toFixed(1);
+  document.getElementById('ch-pos-temp').textContent = (posT>=0?'+':'')+posT+'°C';
+
+  // Temps négatif fluctue autour de -30
+  const negT = (-30 + Math.sin(tick*0.07)*0.8 + Math.random()*0.4 - 0.2).toFixed(1);
+  document.getElementById('ch-neg-temp').textContent = negT+'°C';
+
+  // Alarm logic
+  if(parseFloat(negT) > -29){
+    document.getElementById('alarm-neg-temp').className='alarm-pill red';
+    document.getElementById('alarm-neg-temp').textContent='⚠ Temp élevée!';
+    document.getElementById('alert-banner').className='alert-banner active';
+  } else {
+    document.getElementById('alarm-neg-temp').className='alarm-pill yellow';
+    document.getElementById('alarm-neg-temp').textContent='⚠ Légère dérive';
+  }
+
+  // Humidity
+  document.getElementById('ch-pos-hum').textContent = (85+Math.floor(Math.random()*5))+'%';
+  document.getElementById('ch-neg-hum').textContent = (88+Math.floor(Math.random()*5))+'%';
+
+  // KPI slight fluctuation
+  const cop = (2.17 + (Math.random()-0.5)*0.05).toFixed(2);
+  document.getElementById('kpi-cop').textContent = cop;
+  const elec = (196.1 + (Math.random()-0.5)*2).toFixed(1);
+  document.getElementById('kpi-elec').textContent = elec;
+
+  // Bar widths
+  const posBar = 60 + Math.random()*15;
+  const negBar = 88 + Math.random()*8;
+  document.getElementById('bar-pos').style.width = posBar+'%';
+  document.getElementById('bar-neg').style.width = negBar+'%';
+
+  // Phase congélation alternates
+  const phases=['STOCKAGE','CONGÉLATION','STOCKAGE','SOUS-REFROID.'];
+  if(tick%20===0){
+    document.getElementById('congel-phase').textContent = phases[Math.floor(tick/20)%phases.length];
+  }
+
+  // BP power slight fluctuation
+  const bpPow = (85.9+(Math.random()-0.5)*2).toFixed(1);
+  document.getElementById('bp-power').textContent = bpPow;
+  const hpPow = (110.2+(Math.random()-0.5)*2).toFixed(1);
+  document.getElementById('hp-power').textContent = hpPow;
+  const condPow = (496.3+(Math.random()-0.5)*3).toFixed(1);
+  document.getElementById('cond-power').textContent = condPow;
+  document.getElementById('kpi-cond').textContent = condPow;
+
+  // Pressure slight variation
+  const bp = (2+(Math.random()-0.5)*0.05).toFixed(2);
+  const mp = 6;
+  const hp = (19+(Math.random()-0.5)*0.1).toFixed(1);
+  document.getElementById('val-bp').textContent = bp+' bar';
+  document.getElementById('val-hp').textContent = hp+' bar';
+}
+
+setInterval(simulateLive, 3000);
+simulateLive();
+
+// Alert banner on load
+setTimeout(()=>{
+  document.getElementById('alert-banner').classList.add('active');
+}, 5000);
+
+// Resize canvas on window resize
+window.addEventListener('resize',()=>{
+  const c = document.getElementById('tempChart');
+  c.width = c.offsetWidth * (window.devicePixelRatio||1);
+});
+</script>
+</body>
+</html>
